@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mystery at Shadow Creek (Gemini Edition)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&display=swap');
+        .horror-font { font-family: 'Creepster', cursive; }
+        .typewriter-font { font-family: 'Special+Elite', monospace; }
+        body { background: #050505; color: #e2e8f0; }
+        .bg-horror { background: linear-gradient(to bottom, #000000, #1a0505); }
+        .log-container::-webkit-scrollbar { width: 4px; }
+        .log-container::-webkit-scrollbar-thumb { background: #991b1b; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-hidden bg-horror text-slate-300">
+
+    <!-- API Setup Screen -->
+    <div id="api-setup" class="fixed inset-0 bg-black z-[100] flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-red-900 p-8 rounded-lg max-w-md w-full shadow-2xl">
+            <h2 class="horror-font text-4xl text-red-600 mb-2 text-center tracking-widest">SHADOW CREEK</h2>
+            <p class="text-xs text-zinc-500 mb-6 text-center uppercase">Powered by Google Gemini</p>
+            
+            <label class="text-[10px] text-red-500 font-bold uppercase">Google AI API Key</label>
+            <input type="password" id="api-key-input" placeholder="AIza..." class="w-full p-2 mb-6 bg-black border border-zinc-800 rounded text-red-500 focus:border-red-600 outline-none transition">
+            
+            <button onclick="startApp()" class="w-full bg-red-900 hover:bg-red-700 p-3 font-bold transition rounded uppercase tracking-widest text-white">Unlock the Mystery</button>
+            <p class="text-[10px] text-zinc-600 mt-4 text-center italic">สมัครรับ Key ฟรีได้ที่ Google AI Studio</p>
+        </div>
+    </div>
+
+    <!-- Character Select -->
+    <div id="setup-modal" class="fixed inset-0 bg-black/95 flex items-center justify-center z-50 hidden">
+        <div class="bg-zinc-900 p-8 border border-red-900 rounded-lg max-w-md w-full">
+            <h2 class="horror-font text-3xl text-red-600 mb-6 text-center">CHOOSE YOUR IDENTITY</h2>
+            <div class="space-y-3">
+                <button onclick="selectClass('Jock', 20)" class="w-full p-4 border border-zinc-800 hover:bg-red-950/30 hover:border-red-700 transition rounded text-left">
+                    <span class="font-bold text-red-500">🏃 Jock</span> - HP 20 (แข็งแรง มุทะลุ)
+                </button>
+                <button onclick="selectClass('Nerd', 12)" class="w-full p-4 border border-zinc-800 hover:bg-red-950/30 hover:border-red-700 transition rounded text-left">
+                    <span class="font-bold text-red-500">🧠 Nerd</span> - HP 12 (ฉลาด แก้ปริศนาเก่ง)
+                </button>
+                <button onclick="selectClass('Goth', 15)" class="w-full p-4 border border-zinc-800 hover:bg-red-950/30 hover:border-red-700 transition rounded text-left">
+                    <span class="font-bold text-red-500">🕯️ Goth</span> - HP 15 (สื่อสารวิญญาณ)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game -->
+    <header class="p-4 border-b border-red-950 flex justify-between items-center bg-black">
+        <h1 class="horror-font text-2xl text-red-600 tracking-widest">Mystery at Shadow Creek</h1>
+        <div id="char-status" class="text-xs space-x-4">
+            <span class="border border-red-900 px-2 py-1 rounded">CLASS: <span id="display-class" class="text-red-500">-</span></span>
+            <span class="border border-red-900 px-2 py-1 rounded">HP: <span id="display-hp" class="text-green-500">-</span></span>
+        </div>
+    </header>
+
+    <main class="flex-grow flex flex-col md:flex-row p-4 gap-4 overflow-hidden h-[calc(100vh-80px)]">
+        <section class="flex-grow flex flex-col bg-zinc-900/30 border border-zinc-800 rounded-lg overflow-hidden">
+            <div id="story-log" class="log-container flex-grow overflow-y-auto p-6 space-y-6 typewriter-font text-sm md:text-base leading-relaxed">
+                <!-- เนื้อหาเกม -->
+            </div>
+            
+            <div class="p-4 bg-black/60 border-t border-zinc-800">
+                <div class="flex gap-2 mb-3">
+                    <input type="file" id="map-upload" accept="image/*" class="hidden">
+                    <button onclick="document.getElementById('map-upload').click()" class="bg-zinc-800 hover:bg-zinc-700 text-[10px] px-3 py-1 rounded uppercase tracking-tighter">📷 Map</button>
+                    <input type="number" id="dice-roll" min="1" max="20" placeholder="Dice" class="w-20 bg-zinc-900 border border-zinc-700 rounded px-2 text-red-500 font-bold text-center">
+                    <button id="submit-btn" onclick="submitAction()" class="flex-grow bg-red-900 hover:bg-red-800 font-bold rounded uppercase text-sm tracking-widest transition">Submit Action</button>
+                </div>
+                <textarea id="player-action" rows="2" placeholder="คุณจะทำอะไร..." class="w-full bg-zinc-900/50 border border-zinc-800 p-3 rounded focus:border-red-900 outline-none text-sm"></textarea>
+            </div>
+        </section>
+
+        <aside class="w-full md:w-64 space-y-4">
+            <div class="bg-zinc-900/80 border border-zinc-800 p-4 rounded-lg shadow-xl">
+                <h3 class="horror-font text-red-600 mb-3 border-b border-red-900 pb-1 uppercase">Quest Log</h3>
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-[10px] text-zinc-500 font-bold uppercase mb-1">Main Quest</p>
+                        <p id="main-quest" class="text-xs text-yellow-700 italic">ช่วยเหลือเพื่อนและปิดประตูมิติ The Void Gate</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-zinc-500 font-bold uppercase mb-1">Side Quests</p>
+                        <ul id="side-quest-list" class="text-[11px] text-zinc-400 space-y-2 list-disc ml-4 italic">
+                            <li>ไม่มีเควสเสริม</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        let apiKey = "";
+        let playerStats = { class: "", hp: 0, sideQuests: [] };
+
+        function startApp() {
+            apiKey = document.getElementById('api-key-input').value;
+            if (!apiKey.startsWith('AIza')) return alert("API Key ไม่ถูกต้อง!");
+            document.getElementById('api-setup').classList.add('hidden');
+            document.getElementById('setup-modal').classList.remove('hidden');
+        }
+
+        function selectClass(className, hp) {
+            playerStats.class = className;
+            playerStats.hp = hp;
+            document.getElementById('setup-modal').classList.add('hidden');
+            updateUI();
+            addLog("AI", `หมอกหนาทึบปกคลุมเมือง Shadow Creek... ในฐานะ ${className} คุณยืนอยู่ที่หน้าร้านขายของชำเก่าๆ แสงไฟกระพริบสั่นไหว เสียงกรีดร้องเบาๆ แว่วมาจากป่าหลังเมือง... การผจญภัยเริ่มขึ้นแล้ว`);
+        }
+
+        function updateUI() {
+            document.getElementById('display-class').innerText = playerStats.class;
+            document.getElementById('display-hp').innerText = playerStats.hp;
+            if (playerStats.sideQuests.length > 0) {
+                document.getElementById('side-quest-list').innerHTML = playerStats.sideQuests.map(q => `<li>${q}</li>`).join('');
+            }
+        }
+
+        function addLog(sender, text) {
+            const log = document.getElementById('story-log');
+            const div = document.createElement('div');
+            if (sender === "AI") {
+                div.className = "bg-zinc-900/50 border-l-4 border-red-900 p-4 rounded shadow-lg animate-pulse-subtle";
+                div.innerHTML = `<span class="text-red-600 font-bold text-[10px] uppercase block mb-2 tracking-widest">Dungeon Master</span><div class="text-zinc-300">${text.replace(/\n/g, '<br>')}</div>`;
+            } else {
+                div.className = "text-blue-500 font-bold text-sm ml-4 border-l border-blue-900/30 pl-3 py-1";
+                div.innerText = `> ${text}`;
+            }
+            log.appendChild(div);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        async function fileToBase64(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function submitAction() {
+            const action = document.getElementById('player-action').value;
+            const dice = document.getElementById('dice-roll').value;
+            const mapFile = document.getElementById('map-upload').files[0];
+            const btn = document.getElementById('submit-btn');
+
+            if (!action || !dice) return alert("กรุณาระบุ Action และทอยเต๋า!");
+
+            addLog("Player", `${action} (ทอยเต๋าได้: ${dice})`);
+            btn.disabled = true;
+            btn.innerText = "GEMINI IS THINKING...";
+
+            const systemPrompt = `คุณคือ AI Dungeon Master ในเกม 'Mystery at Shadow Creek' สไตล์สยองขวัญยุค 80s 
+            กฎเต๋า 1-20: 1-5(หายนะ), 6-10(ยากลำบาก), 11-15(สำเร็จ), 16-20(สำเร็จยอดเยี่ยม)
+            ห้ามลืมอ้างอิงสถานที่จากรูปภาพที่แนบไป (หากมี)
+            สรุปผลท้ายคำตอบด้วยรูปแบบนี้เสมอ: 
+            [RESULT: สรุปสั้นๆ] 
+            [HP: +/-X] 
+            [QUEST: ชื่อเควสใหม่หรือ None]`;
+
+            try {
+                let parts = [{ text: `System: ${systemPrompt}\nPlayer Class: ${playerStats.class}, Current HP: ${playerStats.hp}, Action: ${action}, Dice: ${dice}` }];
+                
+                if (mapFile) {
+                    const base64Data = await fileToBase64(mapFile);
+                    parts.push({
+                        inline_data: { mime_type: mapFile.type, data: base64Data }
+                    });
+                }
+
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ contents: [{ parts: parts }] })
+                });
+
+                const data = await response.json();
+                const aiText = data.candidates[0].content.parts[0].text;
+
+                // อัปเดตสถานะ
+                const hpMatch = aiText.match(/\[HP: ([-+]\d+)\]/);
+                if (hpMatch) playerStats.hp += parseInt(hpMatch[1]);
+                const qMatch = aiText.match(/\[QUEST: (.*?)\]/);
+                if (qMatch && !qMatch[1].includes("None")) playerStats.sideQuests.push(qMatch[1]);
+
+                addLog("AI", aiText);
+                updateUI();
+                document.getElementById('player-action').value = "";
+            } catch (err) {
+                addLog("AI", "การเชื่อมต่อกับมิติที่มืดมิดขัดข้อง... (ตรวจสอบ API Key ของคุณ)");
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Submit Action";
+            }
+        }
+    </script>
+</body>
+</html>
